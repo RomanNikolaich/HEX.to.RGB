@@ -1,74 +1,53 @@
-/*import { useState, useRef, useEffect } from 'react';
-import './HEXToRGB.css';
-
-
-export function HEXToRGB() {
-    const [color, setColor] = useState('#CD5C5C');
-    const colorRef = useRef(null);
-    const [rgbText, setRgbText] = useState('');
-
-    const isValidHex = (val) => /^#[0-9A-Fa-f]{6}$/.test(val);
-    useEffect(() => {
-        // Проверяем только если введено ровно 7 символов
-        if (color.length === 7) {
-            if (isValidHex(color)) {
-                setRgbText(colorRef.current.style.backgroundColor);
-            } else {
-                setRgbText('Ошибка!');
-            }
-        } else if (color.length < 7) {
-            // Очищаем текст, пока не ввели все 7 символов
-            setRgbText('Ошибка!');
-        }
-    }, [color]);
-
-    const onColor = e => {
-        if (isValidHex(e.target.value)) {
-            setColor(e.target.value);
-        }
-    };
-
-    return (
-        <div ref={colorRef} className='box' style={{ backgroundColor: color }}>
-            <input type='text' value={color} onChange={onColor}/>
-            <div>{rgbText}</div>
-        </div>
-    )
-};*/
-
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import './HEXToRGB.css';
 
 export function HEXToRGB() {
-    const [inputValue, setInputValue] = useState('#CD5C5C');
-    const [bgColor, setBgColor] = useState(inputValue);
+    const [inputValue, setInputValue] = useState('');
+    const [bgColor, setBgColor] = useState('#ffffff');
     const [rgbText, setRgbText] = useState('');
+    const [error, setError] = useState(false);
 
     const colorRef = useRef(null);
-    
+
     const isValidHex = (val) => /^#[0-9A-Fa-f]{6}$/.test(val);
-    
-    useEffect(() => {
-        if (inputValue.length === 7) {
-            if (isValidHex(inputValue)) {
-                setBgColor(inputValue);
-                setRgbText(colorRef.current.style.backgroundColor);
-            } else {
-                setRgbText('Ошибка!');
-            }
-        } else {
-            setRgbText('Ошибка!');
-        }
-    }, [inputValue]);
 
     const onColorChange = (e) => {
-        setInputValue(e.target.value);
+        let value = e.target.value;
+        
+        if (value && !value.startsWith('#') && value.length > 0) {
+            value = '#' + value;
+        }
+        
+        if (value.length > 7) return;
+        
+        setInputValue(value);
+        
+        if (value.length === 7) {
+            if (isValidHex(value)) {
+                setBgColor(value);
+                setRgbText(colorRef.current.style.backgroundColor);
+                setError(false);
+            } else {
+                setBgColor('#ff0000');
+                setRgbText('Ошибка! Неверный формат HEX');
+                setError(true);
+            }
+        } else {
+            setRgbText('');
+            setError(false);
+        }
     };
 
     return (
-        <div ref={colorRef} className='box' style={{ backgroundColor: bgColor }}>
-            <input type='text' value={inputValue} onChange={onColorChange}/>
-            <div>{rgbText}</div>
+        <div ref={colorRef} className={`box ${error ? 'error' : ''}`} style={{ backgroundColor: bgColor }}>
+            <input 
+                type='text' 
+                value={inputValue} 
+                onChange={onColorChange}
+                placeholder="#FFFFFF"
+                maxLength={7}
+            />
+            {rgbText && <div className="rgb-value">{rgbText}</div>}
         </div>
     )
 };
